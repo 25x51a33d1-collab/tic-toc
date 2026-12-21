@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Glass Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="css/base.css"/>
+  <link rel="stylesheet" href="css/registration.css"/>
+  <link rel="stylesheet" href="css/game.css"/>
+  <link rel="stylesheet" href="css/overlays.css"/>
+  <link rel="stylesheet" href="css/responsive.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════ AMBIENT BACKGROUND ═══════════════ -->
+  <div class="ambient-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="orb orb4"></div>
+  </div>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- ═══════════════ REGISTRATION SCREEN ═══════════════ -->
+  <section id="regScreen" class="screen active">
+    <div class="reg-container">
+
+      <div class="reg-header">
+        <div class="game-logo">
+          <span class="logo-glass">GLASS</span>
+          <span class="logo-ttt">TIC·TAC·TOE</span>
+        </div>
+        <p class="reg-tagline">A premium 3D glass experience</p>
+      </div>
+
+      <div class="reg-cards">
+        <!-- Player 1 -->
+        <div class="player-reg-card" id="regCard1">
+          <div class="card-glow p1-glow"></div>
+          <div class="card-inner">
+            <div class="card-label">PLAYER 1</div>
+
+            <div class="photo-upload-zone" id="uploadZone1" onclick="triggerUpload(1)">
+              <input type="file" id="photoInput1" accept="image/*" onchange="handlePhoto(1,this)"/>
+              <div class="upload-preview" id="preview1">
+                <div class="upload-placeholder">
+                  <div class="upload-icon">📷</div>
+                  <div class="upload-hint">Tap to upload photo</div>
+                </div>
+                <img id="previewImg1" class="preview-img hidden" alt="Player 1"/>
+              </div>
+              <div class="upload-ring p1-ring"></div>
+            </div>
+
+            <div class="name-input-wrap">
+              <input type="text" id="nameInput1" class="name-input p1-input"
+                     placeholder="Enter your name…" maxlength="16"
+                     oninput="onNameChange(1)"/>
+              <div class="input-line p1-line"></div>
+            </div>
+
+            <div class="reg-status" id="status1">
+              <span class="status-dot"></span>
+              <span class="status-text">Photo & name required</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VS divider -->
+        <div class="vs-divider">
+          <div class="vs-ring"></div>
+          <span class="vs-text">VS</span>
+        </div>
+
+        <!-- Player 2 -->
+        <div class="player-reg-card" id="regCard2">
+          <div class="card-glow p2-glow"></div>
+          <div class="card-inner">
+            <div class="card-label">PLAYER 2</div>
+
+            <div class="photo-upload-zone" id="uploadZone2" onclick="triggerUpload(2)">
+              <input type="file" id="photoInput2" accept="image/*" onchange="handlePhoto(2,this)"/>
+              <div class="upload-preview" id="preview2">
+                <div class="upload-placeholder">
+                  <div class="upload-icon">📷</div>
+                  <div class="upload-hint">Tap to upload photo</div>
+                </div>
+                <img id="previewImg2" class="preview-img hidden" alt="Player 2"/>
+              </div>
+              <div class="upload-ring p2-ring"></div>
+            </div>
+
+            <div class="name-input-wrap">
+              <input type="text" id="nameInput2" class="name-input p2-input"
+                     placeholder="Enter your name…" maxlength="16"
+                     oninput="onNameChange(2)"/>
+              <div class="input-line p2-line"></div>
+            </div>
+
+            <div class="reg-status" id="status2">
+              <span class="status-dot"></span>
+              <span class="status-text">Photo & name required</span>
+            </div>
+          </div>
+        </div>
+      </div><!-- /.reg-cards -->
+
+      <div class="reg-actions">
+        <button class="btn-start" id="btnStart" disabled onclick="startGame()">
+          <span class="btn-start-inner">
+            <span class="btn-start-icon">⚡</span>
+            START GAME
+          </span>
+          <div class="btn-start-shine"></div>
+        </button>
+        <p class="reg-note" id="regNote">Both players must register to begin</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════ GAME SCREEN ═══════════════ -->
+  <section id="gameScreen" class="screen">
+
+    <!-- Top bar -->
+    <div class="game-topbar">
+      <div class="topbar-brand">GLASS TTT</div>
+      <div class="topbar-controls">
+        <button class="ctrl-btn" id="btnSound" onclick="toggleSound()" title="Sound">🔊</button>
+        <button class="ctrl-btn" onclick="resetScore()" title="Reset Score">🗑</button>
+        <button class="ctrl-btn" onclick="showRegScreen()" title="Change Players">👤</button>
+      </div>
+    </div>
+
+    <!-- Main game area -->
+    <div class="game-area">
+
+      <!-- Player 1 panel -->
+      <div class="player-panel p1-panel" id="panelP1">
+        <div class="panel-glow p1-glow"></div>
+        <div class="player-avatar-wrap">
+          <img id="gamePhoto1" class="player-avatar" alt=""/>
+          <div class="avatar-ring p1-ring"></div>
+          <div class="turn-pulse p1-pulse" id="pulse1"></div>
+        </div>
+        <div class="player-name" id="gameName1"></div>
+        <div class="player-score-wrap">
+          <div class="score-num p1-score" id="gameScore1">0</div>
+          <div class="score-label">WINS</div>
+        </div>
+        <div class="player-draws">
+          <span id="draws1">0</span> draws
+        </div>
+        <div class="turn-indicator p1-indicator" id="indicator1">YOUR TURN</div>
+      </div>
+
+      <!-- Board column -->
+      <div class="board-column">
+        <div class="board-title" id="boardTitle">ROUND 1</div>
+
+        <!-- Glass board -->
+        <div class="glass-board-wrap">
+          <div class="glass-board" id="glassBoard">
+            <!-- grid lines -->
+            <div class="grid-lines">
+              <div class="grid-h grid-h1"></div>
+              <div class="grid-h grid-h2"></div>
+              <div class="grid-v grid-v1"></div>
+              <div class="grid-v grid-v2"></div>
+            </div>
+            <!-- 9 cells -->
+            <div class="cells-grid" id="cellsGrid">
+              <!-- injected by JS -->
+            </div>
+            <!-- reflection overlay -->
+            <div class="glass-reflection"></div>
+          </div>
+          <!-- shatter canvas sits behind board, shown during animation -->
+          <canvas id="shatterCanvas"></canvas>
+        </div>
+
+        <!-- Turn status -->
+        <div class="turn-status glass-pill" id="turnStatus">
+          <span id="turnStatusText">Get ready…</span>
+        </div>
+
+        <!-- Game controls -->
+        <div class="game-controls">
+          <button class="game-btn" onclick="newGame()">🔄 New Game</button>
+          <button class="game-btn" onclick="restartRound()">↺ Restart</button>
+        </div>
+      </div>
+
+      <!-- Player 2 panel -->
+      <div class="player-panel p2-panel" id="panelP2">
+        <div class="panel-glow p2-glow"></div>
+        <div class="player-avatar-wrap">
+          <img id="gamePhoto2" class="player-avatar" alt=""/>
+          <div class="avatar-ring p2-ring"></div>
+          <div class="turn-pulse p2-pulse" id="pulse2"></div>
+        </div>
+        <div class="player-name" id="gameName2"></div>
+        <div class="player-score-wrap">
+          <div class="score-num p2-score" id="gameScore2">0</div>
+          <div class="score-label">WINS</div>
+        </div>
+        <div class="player-draws">
+          <span id="draws2">0</span> draws
+        </div>
+        <div class="turn-indicator p2-indicator" id="indicator2">YOUR TURN</div>
+      </div>
+
+    </div><!-- /.game-area -->
+  </section>
+
+  <!-- ═══════════════ WINNER OVERLAY ═══════════════ -->
+  <div class="full-overlay hidden" id="winnerOverlay">
+    <div class="winner-stage">
+      <canvas id="confettiCanvas"></canvas>
+
+      <div class="winner-card">
+        <div class="winner-lights">
+          <div class="winner-light wl1"></div>
+          <div class="winner-light wl2"></div>
+          <div class="winner-light wl3"></div>
+        </div>
+        <div class="trophy-row">🏆</div>
+        <div class="winner-photo-wrap">
+          <img id="winnerPhoto" class="winner-photo" alt=""/>
+          <div class="winner-ring"></div>
+          <div class="winner-sparkles" id="winnerSparkles"></div>
+        </div>
+        <div class="winner-label">CONGRATULATIONS!</div>
+        <div class="winner-name" id="winnerName"></div>
+        <div class="winner-sub">YOU ARE THE WINNER!</div>
+        <div class="winner-score-line" id="winnerScoreLine"></div>
+        <div class="winner-actions">
+          <button class="btn-next" onclick="nextRound()">▶ NEXT ROUND</button>
+          <button class="btn-new"  onclick="newGame()">🔄 NEW GAME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DRAW OVERLAY ═══════════════ -->
+  <div class="full-overlay hidden" id="drawOverlay">
+    <div class="draw-stage">
+      <div class="draw-card">
+        <div class="draw-emoji">🤝</div>
+        <div class="draw-title">IT'S A DRAW!</div>
+        <div class="draw-photos">
+          <div class="draw-photo-wrap">
+            <img id="drawPhoto1" alt=""/>
+            <div class="draw-name" id="drawName1"></div>
+          </div>
+          <div class="draw-vs">VS</div>
+          <div class="draw-photo-wrap">
+            <img id="drawPhoto2" alt=""/>
+            <div class="draw-name" id="drawName2"></div>
+          </div>
+        </div>
+        <div class="draw-sub">An evenly matched battle!</div>
+        <div class="winner-actions">
+          <button class="btn-next" onclick="nextRound()">▶ NEXT ROUND</button>
+          <button class="btn-new"  onclick="newGame()">🔄 NEW GAME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/shatter.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
